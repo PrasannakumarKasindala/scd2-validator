@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scd2-validator"
+version = "0.1.0"
+description = "Validate SCD Type 2 dimension history and price the blast radius. Read-only."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Prasannakumar Kasindala" }]
+keywords = ["scd2", "data-quality", "dimensional-modeling", "duckdb", "data-engineering"]
+
+# DuckDB is the engine: SCD2 validation is a set of window-function queries, and
+# pushing them into a columnar engine keeps memory bounded and lets the same SQL
+# run in-warehouse (see ADR-001). It reads Parquet/CSV natively -- no pandas,
+# no pyarrow.
+dependencies = ["duckdb>=1.0"]
+
+[project.optional-dependencies]
+# Nicer contract parsing; a built-in mini-parser is used if absent.
+yaml = ["pyyaml>=6"]
+dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.4", "pyyaml>=6"]
+
+[project.scripts]
+scd2-validate = "scd2_validator.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 95
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
