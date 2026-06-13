@@ -58,9 +58,10 @@ def generate(
             customer_id,
             ver,
             nver,
-            DATE '2020-01-01' + (ver * 90)                       AS valid_from,
+            DATE '2020-01-01' + CAST(ver * 90 AS INTEGER)            AS valid_from,
             CASE WHEN ver = nver - 1 THEN DATE '{SENTINEL}'
-                 ELSE DATE '2020-01-01' + ((ver + 1) * 90) END   AS valid_to,
+                 ELSE DATE '2020-01-01' + CAST((ver + 1) * 90 AS INTEGER) END
+                                                                    AS valid_to,
             (ver = nver - 1)                                        AS is_current
         FROM expanded;
 
@@ -117,7 +118,7 @@ def generate(
     con.execute(f"""
         COPY (
             SELECT 1 + (i % {n_keys}) AS customer_id,
-                   DATE '2021-06-01' + (i % 365) AS order_date,
+                   DATE '2021-06-01' + CAST(i % 365 AS INTEGER) AS order_date,
                    ROUND(20 + (i % 480), 2) AS amount
             FROM range(0, {n_facts}) t(i)
         ) TO '{fact_path}' (FORMAT PARQUET);
