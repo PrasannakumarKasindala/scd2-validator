@@ -58,12 +58,32 @@ class Contract:
                 raise ValueError(f"check '{name}' has invalid severity '{sev}'")
 
 
+def _norm_sev(v: object) -> str:
+    """Map YAML/plain-text severity values to ERROR/WARN/OFF.
+
+    YAML 1.1 turns a bare ``off`` into the boolean ``False`` (and ``on`` into
+    ``True``), so a contract line ``gaps: off`` arrives here as ``False``. We
+    absorb that and the usual synonyms rather than surprising the user.
+    """
+    if isinstance(v, bool):
+        return OFF if v is False else ERROR
+    s = str(v).strip().lower()
+    if s in ("off", "false", "no", "none", "disabled"):
+        return OFF
+    if s in ("warn", "warning"):
+        return WARN
+    if s in ("error", "err", "fail"):
+        return ERROR
+    return s  # let validate() reject anything genuinely unknown
+
+
 def from_dict(d: dict) -> Contract:
     nk = d.get("natural_key")
     if isinstance(nk, str):
         nk = [nk]
     checks = dict(DEFAULT_CHECKS)
-    checks.update(d.get("checks") or {})
+    for name, sev in (d.get("checks") or {}).items():
+        checks[name] = _norm_sev(sev)
     c = Contract(
         natural_key=list(nk or []),
         valid_from=d["valid_from"],
