@@ -1,0 +1,21 @@
+# Runs scd2-validator as a data-quality gate, the way you'd wire it into a
+# pipeline: generate a dimension, then FAIL the job if its history is broken.
+#
+# Deliberately NOT here: a database server. DuckDB is embedded and reads the
+# Parquet/CSV directly, so there is no Postgres/Redis to stand up. In a real
+# deployment you'd point --source at a warehouse table instead (see README).
+
+services:
+  validate:
+    build: .
+    entrypoint: >
+      sh -c "
+      scd2-validate generate /tmp/demo --keys 200000 --defect-rate 0.06 &&
+      scd2-validate validate /tmp/demo/dim_customer.parquet
+        --natural-key customer_id --valid-from valid_from --valid-to valid_to
+        --surrogate-key customer_sk --current-flag is_current
+        --open-sentinel 9999-12-31
+        --fact /tmp/demo/fact_orders.parquet --fact-key customer_id
+        --value-per-row 42.00
+      "
+    # Exit code propagates: 1 means the gate caught broken history.
