@@ -38,7 +38,8 @@ def _is_open(c: Contract) -> str:
     vt = _q(c.valid_to)
     if c.open_sentinel.upper() == "NULL":
         return f"{vt} IS NULL"
-    return f"CAST({vt} AS VARCHAR) = '{c.open_sentinel}'"
+    sentinel = c.open_sentinel.replace("'", "''")
+    return f"CAST({vt} AS VARCHAR) = '{sentinel}'"
 
 
 def build_checks(c: Contract) -> list[Check]:
