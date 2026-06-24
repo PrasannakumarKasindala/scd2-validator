@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from .checks import Check, build_checks
 from .config import Contract
@@ -98,6 +99,9 @@ def _load_source(con, source: str) -> None:
     accidentally write back.
     """
     low = source.lower()
+    if low.endswith((".parquet", ".csv", ".tsv")):
+        if not Path(source).exists():
+            raise FileNotFoundError(f"source not found: {source}")
     if low.endswith(".parquet"):
         con.execute(f"CREATE VIEW dim AS SELECT * FROM read_parquet({_sql_str(source)})")
     elif low.endswith(".csv") or low.endswith(".tsv"):
