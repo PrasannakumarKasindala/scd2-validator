@@ -54,6 +54,11 @@ class Contract:
         if self.checks.get("surrogate_uniqueness") != OFF and not self.surrogate_key:
             self.checks["surrogate_uniqueness"] = OFF
         for name, sev in self.checks.items():
+            if name not in DEFAULT_CHECKS:
+                raise ValueError(
+                    f"unknown check '{name}'; valid checks: "
+                    + ", ".join(sorted(DEFAULT_CHECKS))
+                )
             if sev not in (ERROR, WARN, OFF):
                 raise ValueError(f"check '{name}' has invalid severity '{sev}'")
 
