@@ -90,3 +90,55 @@ def test_cli_emit_sql(tmp_path, capsys):
     sql = capsys.readouterr().out
     assert "analytics.dim_customer" in sql
     assert "OVER (PARTITION BY" in sql
+
+
+def test_emitted_sql_actually_runs(tmp_path):
+    """The emitted warehouse SQL must be executable, not just string-correct."""
+    import duckdb
+
+    from scd2_validator.config import from_dict
+    from scd2_validator.report import emit_sql
+
+    dim, _ = _make_demo(tmp_path)
+    con = duckdb.connect(":memory:")
+    con.execute(
+        f"CREATE TABLE dim_customer AS SELECT * FROM read_parquet('{dim}')"
+    )
+    contract = from_dict({
+        "natural_key": "customer_id", "valid_from": "valid_from",
+        "valid_to": "valid_to", "surrogate_key": "customer_sk",
+        "current_flag": "is_current", "open_sentinel": "9999-12-31",
+    })
+    sql = emit_sql(contract, "dim_customer")
+    # Run each generated statement; a defective dimension should return offenders.
+    total_offenders = 0
+    ran = 0
+    for chunk in sql.split(";"):
+        # Drop leading -- comment lines so each chunk is pure SQL.
+        body = "\n".join(
+            ln for ln in chunk.splitlines() if not ln.strip().startswith("--")
+        ).strip()
+        if not body:
+            continue
+        total_offenders += len(con.execute(body).fetchall())
+        ran += 1
+    con.close()
+    assert ran >= 5              # all enabled checks emitted runnable SQL
+    assert total_offenders > 0   # the demo has planted defects
+
+
+def test_cli_missing_file_exits_3(tmp_path):
+    assert main([
+        "validate", str(tmp_path / "nope.parquet"),
+        "--natural-key", "customer_id", "--valid-from", "valid_from",
+        "--valid-to", "valid_to",
+    ]) == 3
+
+
+def test_unknown_check_name_rejected():
+    import pytest
+    with pytest.raises(ValueError):
+        from_dict({
+            "natural_key": "id", "valid_from": "vf", "valid_to": "vt",
+            "checks": {"ovrlaps": "error"},   # typo
+        })

@@ -98,7 +98,7 @@ def render_json(result: ValidationResult, blast: BlastRadius) -> str:
 def emit_sql(contract: Contract, table: str) -> str:
     """Emit the validation queries against a live warehouse table."""
     lines = [
-        f"-- scd2-validator checks for {table}. Read-only; run in your warehouse.",
+        f"-- scd2-validator checks for {table}. Read-only -- run in your warehouse.",
         "-- Each query returns the offending keys. Empty result = check passes.",
     ]
     for chk in build_checks(contract):
