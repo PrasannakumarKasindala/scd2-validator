@@ -1,0 +1,16 @@
+# Validation contract for examples/dim_customer.parquet
+natural_key: [customer_id]
+valid_from: valid_from
+valid_to: valid_to
+surrogate_key: customer_sk
+current_flag: is_current
+open_sentinel: "9999-12-31"    # the current row's valid_to; use "NULL" if left null
+
+checks:
+  invalid_interval: error
+  overlaps: error
+  multiple_current: error
+  current_flag_consistency: error
+  surrogate_uniqueness: error
+  duplicate_versions: error
+  gaps: warn                    # gaps are often intentional; warn, don't fail
