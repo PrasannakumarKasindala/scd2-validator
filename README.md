@@ -1,6 +1,6 @@
 # scd2-validator
 
-**Find the broken history in your Slowly-Changing-Dimension before your dashboards report it as fact.** `scd2-validator` reads an SCD Type 2 dimension, checks the seven temporal-integrity invariants that every as-of join silently depends on, and tells you — in keys, rows, and dollars — how much of your historical reporting is sitting on corrupted history. Read-only. It never touches the table.
+**Find the broken history in your Slowly-Changing-Dimension before your dashboards report it as fact.** `scd2-validator` reads an SCD Type 2 dimension, checks the seven temporal-integrity invariants that every as-of join silently depends on, and tells you - in keys, rows, and dollars - how much of your historical reporting is sitting on corrupted history. Read-only. It never touches the table.
 
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![engine](https://img.shields.io/badge/engine-DuckDB-yellow)
@@ -8,7 +8,7 @@
 ![coverage](https://img.shields.io/badge/coverage-89%25-brightgreen)
 ![license](https://img.shields.io/badge/license-Apache--2.0-lightgrey)
 
-> A dimension with overlapping validity windows doesn't throw an error. It returns *two* rows for a point-in-time join, or the wrong one, and your Q3 revenue-by-segment quietly shifts. This tool makes that failure loud, countable, and priced — the same way a linter makes a syntax error loud.
+> A dimension with overlapping validity windows doesn't throw an error. It returns *two* rows for a point-in-time join, or the wrong one, and your Q3 revenue-by-segment quietly shifts. This tool makes that failure loud, countable, and priced - the same way a linter makes a syntax error loud.
 
 ## The 10-second version
 
@@ -45,7 +45,7 @@ Run against a 1.5-million-key dimension (5.3M rows) with a realistic 6% defect r
 | Business measurement sitting on a broken join | **\$31,500,000** |
 | Time to find all of it | **5.03 s** |
 
-That \$31.5M isn't "money lost" — it's the amount of reporting whose historical attribution can't be trusted until the history is fixed. Putting a number on it is what turns "we should clean up the customer dim someday" into a scheduled ticket.
+That \$31.5M isn't "money lost" - it's the amount of reporting whose historical attribution can't be trusted until the history is fixed. Putting a number on it is what turns "we should clean up the customer dim someday" into a scheduled ticket.
 
 ## Try it in two minutes
 
@@ -102,7 +102,7 @@ GROUP BY customer_id;
 
 The same shape (with a different predicate) finds gaps. `emit-sql` prints exactly this against your table name.
 
-## Tech stack — and why each piece
+## Tech stack - and why each piece
 
 | Choice | Why |
 |---|---|
@@ -168,8 +168,8 @@ The exit codes are the contract with your scheduler: **0** pass, **1** data is b
 
 ## Design decisions (ADRs)
 
-- [ADR-001 — Validate in a query engine (DuckDB), not row-by-row in Python](docs/ADR-001-validate-in-engine.md)
-- [ADR-002 — The contract is a reviewable config, not inferred or learned](docs/ADR-002-config-as-contract.md)
+- [ADR-001 - Validate in a query engine (DuckDB), not row-by-row in Python](docs/ADR-001-validate-in-engine.md)
+- [ADR-002 - The contract is a reviewable config, not inferred or learned](docs/ADR-002-config-as-contract.md)
 
 ## License
 
